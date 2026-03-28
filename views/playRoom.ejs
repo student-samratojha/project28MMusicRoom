@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Room</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #22c55e;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body class="bg-black text-white font-[Spotify Mix UI] min-h-screen overflow-hidden">
+
+<div class="flex h-screen">
+
+  <!-- Sidebar -->
+  <aside class="w-72 bg-zinc-950 border-r border-zinc-800 flex flex-col p-5">
+
+    <h1 class="text-3xl font-bold text-green-500 mb-10">MusicRoom</h1>
+
+    <div class="mb-8">
+      <p class="text-zinc-400 text-sm">Logged in as</p>
+      <h2 class="text-lg font-semibold"><%= user.name %></h2>
+    </div>
+
+    <nav class="space-y-3 mb-8">
+      <a href="/secure/user" class="block text-zinc-300 hover:text-white">🏠 Home</a>
+      <a href="/song/addPlaylist" class="block text-zinc-300 hover:text-white">➕ Create Playlist</a>
+    </nav>
+
+    <h3 class="text-zinc-400 text-sm uppercase mb-4">Your Playlists</h3>
+
+    <div class="flex-1 overflow-y-auto space-y-2 pr-1">
+      <% playlists.filter(p=>!p.isDeleted).forEach(p=>{ %>
+        <a href="/song/fetch/<%= p._id %>" class="block p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800">
+          🎵 <%= p.name %>
+        </a>
+      <% }) %>
+    </div>
+
+    <a href="/auth/logout" class="mt-6 text-red-400 text-sm">Logout</a>
+
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 bg-gradient-to-b from-zinc-900 to-black overflow-y-auto pb-32">
+
+    <section class="p-10 bg-gradient-to-r from-green-800/20 to-black">
+      <h1 class="text-5xl font-bold mb-3 font-[Spotify Mix UI]">
+        <%= typeof playlist !== 'undefined' && playlist ? playlist.name : "Discover Music" %>
+      </h1>
+
+      <p class="text-zinc-400 text-lg mb-6">
+        <% if(typeof playlist !== 'undefined' && playlist){ %>
+          <%= playlist.songs.length %> tracks
+        <% } else { %>
+          Explore all tracks
+        <% } %>
+      </p>
+
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Search songs..."
+        class="w-full max-w-md px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 focus:outline-none focus:border-green-500"
+        onkeyup="searchSongs()"
+      >
+    </section>
+
+    <section class="p-8">
+
+      <div id="songsGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+
+        <% const displaySongs = typeof playlist !== 'undefined' && playlist ? playlist.songs : songs.filter(s=>!s.isDeleted); %>
+
+        <% displaySongs.forEach((song,index)=>{ %>
+
+          <div class="songCard bg-zinc-900 rounded-2xl p-3 hover:bg-zinc-800 transition group shadow-md">
+
+            <div class="relative overflow-hidden rounded-xl">
+              <img src="<%= song.image.replace('100x100','600x600') %>"
+                   class="w-full h-44 object-cover rounded-xl">
+
+              <button onclick="playSongByIndex(<%= index %>)"
+                class="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                <i class="fa-solid fa-play"></i>
+              </button>
+            </div>
+
+            <h2 class="songTitle font-semibold mt-3 truncate"><%= song.title %></h2>
+            <p class="text-zinc-400 text-sm truncate"><%= song.artist %></p>
+
+          </div>
+
+        <% }) %>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<footer class="fixed bottom-0 left-0 right-0 bg-zinc-950 border-t border-zinc-800 px-6 py-4 flex items-center justify-between">
+
+  <div class="flex items-center gap-4 w-1/4">
+    <img id="cover" src="" class="w-14 h-14 rounded-lg hidden object-cover shadow-lg">
+    <div>
+      <h3 id="songTitle" class="font-semibold">No Song Selected</h3>
+      <p id="songArtist" class="text-zinc-400 text-sm"></p>
+    </div>
+  </div>
+
+  <div class="w-2/4 flex flex-col items-center gap-2">
+
+    <div class="flex gap-6 text-xl items-center">
+
+      <button onclick="prevSong()"
+        class="w-10 h-10 rounded-full bg-zinc-900 hover:bg-zinc-800 flex items-center justify-center hover:text-green-400 transition">
+        <i class="fa-solid fa-backward-step"></i>
+      </button>
+
+      <button onclick="togglePlay()"
+        class="w-12 h-12 rounded-full bg-green-500 text-black hover:scale-105 flex items-center justify-center transition"
+        id="playBtn">
+        <i class="fa-solid fa-play"></i>
+      </button>
+
+      <button onclick="nextSong()"
+        class="w-10 h-10 rounded-full bg-zinc-900 hover:bg-zinc-800 flex items-center justify-center hover:text-green-400 transition">
+        <i class="fa-solid fa-forward-step"></i>
+      </button>
+
+    </div>
+
+    <div class="flex items-center gap-3 w-full">
+      <span id="currentTime" class="text-xs text-zinc-400">0:00</span>
+
+      <input
+        type="range"
+        id="progressBar"
+        value="0"
+        class="w-full accent-green-500 cursor-pointer"
+      >
+
+      <span id="duration" class="text-xs text-zinc-400">0:00</span>
+    </div>
+
+    <audio id="audioPlayer" class="hidden"></audio>
+
+  </div>
+
+  <div class="w-1/4 flex justify-end items-center gap-3">
+    <i class="fa-solid fa-volume-high text-zinc-300"></i>
+
+    <input
+      type="range"
+      id="volumeBar"
+      min="0"
+      max="1"
+      step="0.1"
+      value="1"
+      class="w-28 accent-green-500 cursor-pointer"
+    >
+  </div>
+
+</footer>
+
+<script>
+const player = document.getElementById("audioPlayer");
+const progressBar = document.getElementById("progressBar");
+const volumeBar = document.getElementById("volumeBar");
+
+const songs = [
+  <% displaySongs.forEach(song=>{ %>
+    {
+      audio: "<%= song.audio %>",
+      title: "<%= song.title %>",
+      artist: "<%= song.artist %>",
+      image: "<%= song.image.replace('100x100','600x600') %>"
+    },
+  <% }) %>
+];
+
+let currentIndex = 0;
+
+function playSongByIndex(index){
+  currentIndex = index;
+
+  const song = songs[index];
+
+  player.src = song.audio;
+  player.play();
+
+  document.getElementById("songTitle").innerText = song.title;
+  document.getElementById("songArtist").innerText = song.artist;
+
+  const cover = document.getElementById("cover");
+  cover.src = song.image;
+  cover.classList.remove("hidden");
+
+  document.getElementById("playBtn").innerHTML =
+    '<i class="fa-solid fa-pause"></i>';
+}
+
+function nextSong(){
+  currentIndex++;
+  if(currentIndex >= songs.length){
+    currentIndex = 0;
+  }
+  playSongByIndex(currentIndex);
+}
+
+function prevSong(){
+  currentIndex--;
+  if(currentIndex < 0){
+    currentIndex = songs.length - 1;
+  }
+  playSongByIndex(currentIndex);
+}
+
+function togglePlay(){
+  const playBtn = document.getElementById("playBtn");
+
+  if(player.paused){
+    player.play();
+    playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+  } else {
+    player.pause();
+    playBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+  }
+}
+
+player.addEventListener("ended",()=>{
+  nextSong();
+});
+
+player.addEventListener("timeupdate",()=>{
+  progressBar.value = (player.currentTime / player.duration) * 100 || 0;
+
+  document.getElementById("currentTime").innerText =
+    formatTime(player.currentTime);
+
+  document.getElementById("duration").innerText =
+    formatTime(player.duration);
+});
+
+progressBar.addEventListener("input",()=>{
+  player.currentTime = (progressBar.value / 100) * player.duration;
+});
+
+volumeBar.addEventListener("input",()=>{
+  player.volume = volumeBar.value;
+});
+
+function formatTime(time){
+  if(isNaN(time)) return "0:00";
+  const min = Math.floor(time / 60);
+  const sec = Math.floor(time % 60);
+  return `${min}:${sec < 10 ? "0"+sec : sec}`;
+}
+
+async function searchSongs() {
+  const input = document.getElementById("searchInput").value.trim();
+
+  if (input.length < 2) return;
+
+  const res = await fetch(
+    `https://itunes.apple.com/search?term=${input}&media=music&entity=song&limit=12`
+  );
+
+  const data = await res.json();
+
+  const grid = document.getElementById("songsGrid");
+
+  grid.innerHTML = "";
+
+  data.results.forEach((song, index) => {
+    grid.innerHTML += `
+      <div class="songCard bg-zinc-900 rounded-2xl p-3 hover:bg-zinc-800 transition group shadow-md">
+
+        <div class="relative overflow-hidden rounded-xl">
+          <img src="${song.artworkUrl100.replace('100x100','600x600')}"
+               class="w-full h-44 object-cover rounded-xl">
+
+          <button onclick="playPreview('${song.previewUrl}','${song.trackName}','${song.artistName}','${song.artworkUrl100.replace('100x100','600x600')}')"
+            class="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+            <i class="fa-solid fa-play"></i>
+          </button>
+        </div>
+
+        <h2 class="songTitle font-semibold mt-3 truncate">${song.trackName}</h2>
+        <p class="text-zinc-400 text-sm truncate">${song.artistName}</p>
+
+      </div>
+    `;
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - MusicStream</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-black text-white font-[Spotify Mix UI] min-h-screen overflow-hidden">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-72 bg-zinc-950 border-r border-zinc-800 flex flex-col p-5">
+            <h1 class="text-3xl font-bold text-green-500 mb-10">MusicRoom</h1>
+            
+            <div class="mb-8">
+                <p class="text-zinc-400 text-sm uppercase tracking-widest font-bold">Role</p>
+                <h2 class="text-lg font-semibold text-white">Administrator</h2>
+            </div>
+
+            <nav class="space-y-3 mb-8">
+                <a href="/secure/admin" class="block text-white font-bold">🏠 Admin Console</a>
+                <a href="/song/add" class="block text-zinc-300 hover:text-white"><i class="fa-solid fa-plus mr-2"></i> Add New Song</a>
+                <a href="/song/import" class="block text-zinc-300 hover:text-white"><i class="fa-solid fa-file-import mr-2"></i> Import Song</a>
+            </nav>
+
+            <div class="mt-auto">
+                <a href="/auth/logout" class="text-red-400 text-sm hover:text-red-300 flex items-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 bg-gradient-to-b from-zinc-900 to-black overflow-y-auto p-10">
+            <header class="mb-10 flex justify-between items-center">
+                <h2 class="text-5xl font-bold">Admin Dashboard</h2>
+                <div class="flex gap-4">
+                    <a href="/song/add" class="bg-green-500 text-black px-6 py-3 rounded-full font-bold hover:scale-105 transition shadow-lg">
+                        <i class="fa-solid fa-plus mr-2"></i> Add Song
+                    </a>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 gap-12">
+                <!-- Song Management Section -->
+                <section>
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <i class="fa-solid fa-music text-green-500"></i> Library Management
+                    </h3>
+                    <div class="bg-zinc-900/50 rounded-2xl overflow-hidden border border-zinc-800 shadow-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-zinc-900 text-zinc-400 uppercase text-xs font-bold tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4">Track</th>
+                                    <th class="px-6 py-4">Artist</th>
+                                    <th class="px-6 py-4">Status</th>
+                                    <th class="px-6 py-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-800">
+                                <% songs.forEach(song => { %>
+                                    <tr class="hover:bg-zinc-800/40 transition <%= song.isDeleted ? 'opacity-40' : '' %>">
+                                        <td class="px-6 py-4 font-medium flex items-center space-x-4">
+                                            <img src="<%= song.image %>" class="w-10 h-10 rounded-lg object-cover shadow-md">
+                                            <span class="text-white"><%= song.title %></span>
+                                        </td>
+                                        <td class="px-6 py-4 text-zinc-400"><%= song.artist %></td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <% if(song.isDeleted) { %>
+                                                <span class="text-red-500 flex items-center gap-1"><i class="fa-solid fa-ban"></i> Deleted</span>
+                                            <% } else { %>
+                                                <span class="text-green-500 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Active</span>
+                                            <% } %>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <% if(!song.isDeleted) { %>
+                                                <form action="/song/delete" method="POST" class="inline">
+                                                    <input type="hidden" name="id" value="<%= song._id %>">
+                                                    <button class="w-10 h-10 rounded-full bg-zinc-800 text-red-500 hover:bg-red-500 hover:text-white transition flex items-center justify-center inline-flex">
+                                                        <i class="fa-solid fa-trash-can"></i>
+                                                    </button>
+                                                </form>
+                                            <% } else { %>
+                                                <form action="/song/restore" method="POST" class="inline">
+                                                    <input type="hidden" name="id" value="<%= song._id %>">
+                                                    <button class="px-4 py-2 bg-zinc-800 text-green-500 rounded-lg text-sm font-bold hover:bg-green-500 hover:text-black transition flex items-center gap-1 inline-flex">
+                                                        <i class="fa-solid fa-rotate-left"></i> Restore
+                                                    </button>
+                                                </form>
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- User Management Section -->
+                <section>
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <i class="fa-solid fa-users-gear text-green-500"></i> User Controls
+                    </h3>
+                    <div class="bg-zinc-900/30 rounded-2xl overflow-hidden p-12 text-center border-2 border-dashed border-zinc-800 text-zinc-500">
+                    <% if (typeof users !== 'undefined' && users.length > 0) { %>
+                        <!-- Similar table logic here for users if passed -->
+                        <table class="w-full text-left">
+                             <!-- User rows based on secureController.getAdmin logic -->
+                        </table>
+                    <% } else { %>
+                        <i class="fa-solid fa-user-lock text-5xl mb-4 text-zinc-700"></i>
+                        <p class="text-lg">Detailed user management metrics would appear here.</p>
+                        <a href="/secure/admin" class="text-green-500 hover:text-green-400 font-bold mt-4 inline-block flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrows-rotate"></i> Refresh Dashboard
+                        </a>
+                    <% } %>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

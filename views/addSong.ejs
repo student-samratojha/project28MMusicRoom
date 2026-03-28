@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Song - MusicRoom</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #111; }
+    ::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 10px; }
+  </style>
+</head>
+<body class="bg-black text-white font-[Spotify Mix UI] min-h-screen overflow-hidden">
+
+<div class="flex h-screen">
+  <!-- Sidebar -->
+  <aside class="w-72 bg-zinc-950 border-r border-zinc-800 flex flex-col p-5">
+    <h1 class="text-3xl font-bold text-green-500 mb-10">MusicRoom</h1>
+    <div class="mb-8">
+      <p class="text-zinc-400 text-sm">Admin Dashboard</p>
+      <h2 class="text-lg font-semibold"><%= admin.name %></h2>
+    </div>
+    <nav class="space-y-3 mb-8">
+      <a href="/secure/admin" class="block text-zinc-300 hover:text-white">🏠 Admin Home</a>
+      <a href="/song/add" class="block text-white font-bold">➕ Add Song</a>
+    </nav>
+    <div class="mt-auto">
+        <a href="/song/fetch-itunes" class="block p-3 mb-4 text-center rounded-xl bg-zinc-900 border border-green-500/30 hover:bg-zinc-800 text-green-400 transition">
+            <i class="fa-solid fa-cloud-arrow-down mr-2"></i> Import from iTunes
+        </a>
+        <a href="/auth/logout" class="text-red-400 text-sm">Logout</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 bg-gradient-to-b from-zinc-900 to-black overflow-y-auto p-10">
+    <section class="max-w-2xl mx-auto">
+      <h1 class="text-4xl font-bold mb-8">Add New Track</h1>
+      
+      <form action="/song/add" method="POST" class="space-y-6 bg-zinc-900/50 p-8 rounded-2xl border border-zinc-800">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm text-zinc-400 mb-2">Song Title</label>
+            <input type="text" name="title" required class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 focus:outline-none focus:border-green-500 text-white">
+          </div>
+          <div>
+            <label class="block text-sm text-zinc-400 mb-2">Artist Name</label>
+            <input type="text" name="artist" required class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 focus:outline-none focus:border-green-500 text-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm text-zinc-400 mb-2">Image URL (Artwork)</label>
+          <input type="url" name="image" required class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 focus:outline-none focus:border-green-500 text-white">
+        </div>
+
+        <div>
+          <label class="block text-sm text-zinc-400 mb-2">Audio URL (Preview)</label>
+          <input type="url" name="audio" required class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 focus:outline-none focus:border-green-500 text-white">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm text-zinc-400 mb-2">Category / Mood</label>
+            <select name="category" class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 focus:outline-none focus:border-green-500 text-white">
+              <option value="happy">Happy</option>
+              <option value="sad">Sad</option>
+              <option value="energetic">Energetic</option>
+              <option value="chill">Chill</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm text-zinc-400 mb-2">Duration (e.g. 3:45)</label>
+            <input type="text" name="duration" required class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 focus:outline-none focus:border-green-500 text-white">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-4 bg-green-500 text-black font-bold rounded-xl hover:scale-[1.02] transition active:scale-95 mt-4">
+          Save Song to Library
+        </button>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

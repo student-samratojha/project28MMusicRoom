@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard - MusicStream</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-black text-white font-[Spotify Mix UI] min-h-screen overflow-hidden">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-72 bg-zinc-950 border-r border-zinc-800 flex flex-col p-5">
+            <h1 class="text-3xl font-bold text-green-500 mb-10">MusicRoom</h1>
+
+            <div class="mb-8">
+                <p class="text-zinc-400 text-sm">Logged in as</p>
+                <h2 class="text-lg font-semibold"><%= user.name %></h2>
+            </div>
+
+            <nav class="space-y-3 mb-8">
+                <a href="/secure/user" class="block text-white font-bold">🏠 Home</a>
+                <a href="/song/play" class="block text-zinc-300 hover:text-white">🎵 Music Player</a>
+                <a href="/song/addPlaylist" class="block text-zinc-300 hover:text-white">➕ Create Playlist</a>
+            </nav>
+
+            <h3 class="text-zinc-400 text-sm uppercase mb-4 tracking-widest">Your Playlists</h3>
+            <div class="flex-1 overflow-y-auto space-y-2 pr-1">
+                <% if(playlists && playlists.length > 0) { %>
+                    <% playlists.filter(p=>!p.isDeleted).forEach(p=>{ %>
+                        <a href="/song/fetch/<%= p._id %>" class="block p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 truncate transition">
+                            <i class="fa-solid fa-list-ul mr-2 text-green-500"></i> <%= p.name %>
+                        </a>
+                    <% }) %>
+                <% } %>
+            </div>
+
+            <a href="/auth/logout" class="mt-6 text-red-400 text-sm hover:text-red-300">
+                <i class="fa-solid fa-right-from-bracket mr-2"></i>Logout
+            </a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 bg-gradient-to-b from-zinc-900 to-black overflow-y-auto p-10">
+            <header class="flex justify-between items-end mb-10">
+                <div>
+                    <h2 class="text-5xl font-bold mb-2">My Library</h2>
+                    <p class="text-zinc-400 text-lg">Welcome back, <span class="text-white"><%= user.name %></span>.</p>
+                </div>
+                <a href="/song/addPlaylist" class="bg-green-500 text-black px-6 py-3 rounded-full font-bold hover:scale-105 transition shadow-lg">
+                    <i class="fa-solid fa-plus mr-2"></i> Create New Playlist
+                </a>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <% if(playlists && playlists.length > 0) { %>
+                    <% playlists.forEach(p => { %>
+                        <div class="bg-zinc-900/50 p-6 rounded-2xl border border-zinc-800 hover:bg-zinc-800 transition group relative <%= p.isDeleted ? 'opacity-40' : '' %>">
+                            <div class="w-full aspect-square bg-zinc-800 rounded-xl mb-4 flex items-center justify-center text-zinc-700 overflow-hidden shadow-inner">
+                                <i class="fa-solid fa-compact-disc text-6xl group-hover:text-green-500 transition duration-500"></i>
+                            </div>
+                            
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="text-xl font-bold truncate pr-2"><%= p.name %></h3>
+                                <span class="bg-zinc-800 text-zinc-400 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-tighter">
+                                    <%= p.songs.length %> Tracks
+                                </span>
+                            </div>
+                            
+                            <div class="mt-6 flex justify-between items-center">
+                                <% if(!p.isDeleted) { %>
+                                    <a href="/song/fetch/<%= p._id %>" class="text-green-500 font-bold hover:underline flex items-center gap-2">
+                                        <i class="fa-solid fa-circle-play text-2xl"></i> Open
+                                    </a>
+                                    <form action="/song/deletePlaylist" method="POST">
+                                        <input type="hidden" name="id" value="<%= p._id %>">
+                                        <button class="w-10 h-10 rounded-full bg-zinc-800 text-red-500 hover:bg-red-500 hover:text-white transition flex items-center justify-center shadow-md">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                <% } else { %>
+                                    <span class="text-red-500 italic text-sm font-medium"><i class="fa-solid fa-ban mr-1"></i> Deleted</span>
+                                    <form action="/song/restorePlaylist" method="POST">
+                                        <input type="hidden" name="id" value="<%= p._id %>">
+                                        <button class="px-4 py-2 bg-zinc-800 text-green-500 rounded-lg text-sm hover:bg-green-500 hover:text-black transition">
+                                            <i class="fa-solid fa-rotate-left mr-1"></i> Restore
+                                        </button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div class="col-span-full py-20 bg-zinc-900/30 rounded-3xl border-2 border-dashed border-zinc-800 text-center">
+                        <div class="text-6xl mb-6 text-zinc-700"><i class="fa-solid fa-music"></i></div>
+                        <h3 class="text-2xl text-zinc-400 mb-6 font-semibold">Your library is empty</h3>
+                        <a href="/song/addPlaylist" class="bg-green-500 text-black px-8 py-3 rounded-full font-bold hover:scale-105 transition inline-block">
+                            Start Building Your Collection
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+
+            <section class="mt-20">
+                <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                    <i class="fa-solid fa-bolt text-green-500"></i> Quick Actions
+                </h3>
+                <div class="flex gap-4">
+                    <a href="/song/play" class="p-8 bg-zinc-900 rounded-2xl hover:bg-zinc-800 transition flex-1 border border-zinc-800 group shadow-md">
+                        <div class="text-3xl mb-4 text-orange-500 group-hover:scale-110 transition duration-300"><i class="fa-solid fa-fire-flame-curved"></i></div>
+                        <div class="font-bold text-xl">Hot Hits</div>
+                        <p class="text-zinc-400 text-sm mt-1">Check out what's trending now.</p>
+                    </a>
+                    <a href="/song/addPlaylist" class="p-8 bg-zinc-900 rounded-2xl hover:bg-zinc-800 transition flex-1 border border-zinc-800 group shadow-md">
+                        <div class="text-3xl mb-4 text-green-500 group-hover:scale-110 transition duration-300"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <div class="font-bold text-xl">New Creation</div>
+                        <p class="text-zinc-400 text-sm mt-1">Mix and match your favorite tracks.</p>
+                    </a>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

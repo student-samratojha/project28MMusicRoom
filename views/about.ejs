@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About MusicRoom - The Story Behind the Sound</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #000;
+            font-family: 'Circular', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        .hero-title {
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+        }
+        .spotify-green { color: #1DB954; }
+        .bg-spotify-green { background-color: #1DB954; }
+        .glass-card {
+            background: rgba(24, 24, 27, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #121212; }
+        ::-webkit-scrollbar-thumb { background: #555; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-white min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 p-6 md:px-12 flex justify-between items-center bg-black/60 backdrop-blur-lg border-b border-zinc-900">
+        <a href="/" class="flex items-center gap-2 group">
+            <i class="fa-solid fa-circle-play text-3xl spotify-green transition-transform group-hover:scale-110"></i>
+            <span class="text-2xl font-black tracking-tighter">MusicRoom</span>
+        </a>
+        <div class="flex gap-6 font-bold text-sm uppercase tracking-widest text-zinc-400">
+            <a href="/" class="hover:text-white transition">Home</a>
+            <a href="/auth/login" class="hover:text-white transition">Login</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-40 pb-20 px-6 md:px-12 bg-gradient-to-b from-zinc-900 to-black text-center">
+        <h1 class="hero-title text-5xl md:text-8xl font-black mb-6">
+            The heart of <br><span class="spotify-green">every beat.</span>
+        </h1>
+        <p class="text-zinc-400 text-xl max-w-2xl mx-auto leading-relaxed">
+            MusicRoom was built for the listeners, the creators, and the explorers. We believe that streaming should be more than a service—it should be an experience.
+        </p>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 py-20 space-y-32">
+        
+        <!-- Mission & Vision -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div class="glass-card p-10 rounded-3xl">
+                <i class="fa-solid fa-quote-left text-4xl spotify-green mb-6"></i>
+                <h2 class="text-4xl font-black mb-6">Our Mission</h2>
+                <p class="text-zinc-400 text-lg leading-relaxed mb-6">
+                    In a world overflowing with noise, we strive to bring clarity. Our platform is designed to provide seamless access to the music you love, while empowering you to curate your own legacy through custom playlists and intelligent discovery.
+                </p>
+                <div class="flex gap-4">
+                    <div class="bg-zinc-800 h-1 flex-1 rounded-full"><div class="bg-spotify-green h-full w-full rounded-full"></div></div>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="absolute -inset-4 bg-spotify-green/20 blur-3xl rounded-full"></div>
+                <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&q=80&w=1000" class="relative rounded-3xl shadow-2xl border border-zinc-800" alt="Concert Culture">
+            </div>
+        </section>
+
+        <!-- Technology Stack -->
+        <section class="text-center">
+            <h2 class="text-zinc-500 uppercase tracking-[0.3em] font-bold text-sm mb-12">Powered by Modern Engineering</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="p-8 bg-zinc-950 rounded-2xl border border-zinc-900 hover:border-zinc-700 transition group">
+                    <i class="fa-brands fa-node-js text-5xl mb-4 text-green-600 group-hover:scale-110 transition"></i>
+                    <h3 class="font-bold text-xl">Node.js</h3>
+                    <p class="text-zinc-500 text-xs mt-2 uppercase font-bold tracking-tighter">Backend Runtime</p>
+                </div>
+                <div class="p-8 bg-zinc-950 rounded-2xl border border-zinc-900 hover:border-zinc-700 transition group">
+                    <i class="fa-solid fa-database text-5xl mb-4 text-green-400 group-hover:scale-110 transition"></i>
+                    <h3 class="font-bold text-xl">MongoDB</h3>
+                    <p class="text-zinc-500 text-xs mt-2 uppercase font-bold tracking-tighter">NoSQL Database</p>
+                </div>
+                <div class="p-8 bg-zinc-950 rounded-2xl border border-zinc-900 hover:border-zinc-700 transition group">
+                    <i class="fa-solid fa-server text-5xl mb-4 text-blue-400 group-hover:scale-110 transition"></i>
+                    <h3 class="font-bold text-xl">Express</h3>
+                    <p class="text-zinc-500 text-xs mt-2 uppercase font-bold tracking-tighter">Web Framework</p>
+                </div>
+                <div class="p-8 bg-zinc-950 rounded-2xl border border-zinc-900 hover:border-zinc-700 transition group">
+                    <i class="fa-solid fa-code text-5xl mb-4 text-orange-400 group-hover:scale-110 transition"></i>
+                    <h3 class="font-bold text-xl">EJS / Tailwind</h3>
+                    <p class="text-zinc-500 text-xs mt-2 uppercase font-bold tracking-tighter">UI & Templating</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trust Section -->
+        <section class="text-center bg-zinc-950 p-16 rounded-[3rem] border border-zinc-900">
+            <i class="fa-solid fa-shield-halved text-5xl spotify-green mb-8"></i>
+            <h2 class="text-4xl font-black mb-4">Security & Quality</h2>
+            <p class="text-zinc-400 max-w-xl mx-auto mb-10 text-lg">
+                Every track is streamed using high-fidelity protocols, and your data is protected using industry-standard hashing and encryption.
+            </p>
+            <a href="/auth/register" class="inline-block bg-white text-black px-12 py-4 rounded-full font-black hover:scale-105 transition">
+                JOIN THE COMMUNITY
+            </a>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black py-20 px-6 md:px-12 border-t border-zinc-900">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-play text-4xl spotify-green"></i>
+                <span class="text-2xl font-black">MusicRoom</span>
+            </div>
+            <div class="flex gap-8 text-zinc-400 text-sm font-bold uppercase tracking-widest">
+                <a href="/" class="hover:text-white transition">Home</a>
+                <a href="/auth/login" class="hover:text-white transition">Admin</a>
+            </div>
+        </div>
+        <p class="text-center mt-12 text-zinc-600 text-xs">© 2024 MusicRoom Architecture. High Performance Audio Streamer.</p>
+    </footer>
+
+</body>
+</html>
